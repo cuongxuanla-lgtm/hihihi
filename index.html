@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sáng Tạo Số - Kiến Tạo Xanh</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f5f5;
+            padding: 10px;
+            max-width: 400px;
+            margin: 0 auto;
+        }
+        
+        /* COMMON STYLES */
+        .screen {
+            display: none;
+            min-height: 100vh;
+        }
+        
+        .screen.active {
+            display: block;
+        }
+        
+        .header {
+            background-color: #4CAF50;
+            color: white;
+            padding: 15px;
+            text-align: center;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        .btn {
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 5px;
+            width: 100%;
+            margin: 5px 0;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        
+        .btn-secondary {
+            background-color: #2196F3;
+        }
+        
+        .btn-back {
+            background-color: #757575;
+            margin-top: 10px;
+        }
+        
+        .input {
+            width: 100%;
+            padding: 10px;
+            margin: 8px 0;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+        
+        .error {
+            color: red;
+            text-align: center;
+            margin: 10px 0;
+        }
+        
+        .lesson-item {
+            padding: 12px;
+            border-bottom: 1px solid #eee;
+            cursor: pointer;
+        }
+        
+        .lesson-item:hover {
+            background-color: #f9f9f9;
+        }
+        
+        .lesson-item.locked {
+            color: #999;
+            cursor: not-allowed;
+        }
+        
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            margin: 10px 0;
+        }
+        
+        .stat-box {
+            background-color: #E8F5E9;
+            padding: 10px;
+            border-radius: 5px;
+            text-align: center;
+            flex: 1;
+            margin: 0 5px;
+        }
+        
+        .achievement-item {
+            padding: 10px;
+            margin: 5px 0;
+            background-color: #f0f0f0;
+            border-radius: 5px;
+        }
+        
+        .achievement-item.unlocked {
+            background-color: #C8E6C9;
+            border-left: 4px solid #4CAF50;
+        }
+        
+        .quiz-question {
+            margin-bottom: 15px;
+        }
+        
+        .quiz-option {
+            background-color: #f5f5f5;
+            padding: 10px;
+            margin: 5px 0;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        
+        .quiz-option:hover {
+            background-color: #e0e0e0;
+        }
+        
+        .quiz-option.selected {
+            background-color: #BBDEFB;
+        }
+        
+        .quiz-option.correct {
+            background-color: #C8E6C9;
+        }
+        
+        .quiz-option.wrong {
+            background-color: #FFCDD2;
+        }
+        
+        .progress-bar {
+            height: 20px;
+            background-color: #ddd;
+            border-radius: 10px;
+            margin: 10px 0;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background-color: #4CAF50;
+            width: 0%;
+            transition: width 0.5s;
+        }
+    </style>
+</head>
+<body>
+
+<!-- SCREEN 1: LOGIN SCREEN -->
+<div id="loginScreen" class="screen active">
+    <div class="header">
+        <h2>SÁNG TẠO SỐ</h2>
+        <h3>KIẾN TẠO XANH</h3>
+    </div>
+    
+    <div class="card">
+        <h3>Đăng nhập / Tạo tài khoản</h3>
+        <input type="text" id="username" class="input" placeholder="Tên đăng nhập">
+        <input type="password" id="password" class="input" placeholder="Mật khẩu">
+        <div id="loginError" class="error"></div>
+        <button id="btnLogin" class="btn">ĐĂNG NHẬP / TẠO TÀI KHOẢN</button>
+    </div>
+</div>
+
+<!-- SCREEN 2: HOME SCREEN -->
+<div id="homeScreen" class="screen">
+    <div class="header">
+        <h2 id="welcomeText">Chào bạn!</h2>
+    </div>
+    
+    <div class="stats">
+        <div class="stat-box">
+            <h4>Điểm xanh</h4>
+            <h3 id="greenPoints">0</h3>
+        </div>
+        <div class="stat-box">
+            <h4>Bài đã học</h4>
+            <h3 id="lessonsDone">0</h3>
+        </div>
+        <div class="stat-box">
+            <h4>Tiến độ</h4>
+            <h3 id="progress">0%</h3>
+        </div>
+    </div>
+    
+    <div class="card">
+        <button id="btnLearn" class="btn">📚 VÀO HỌC</button>
+        <button id="btnAchievements" class="btn btn-secondary">🏆 THÀNH TỰU</button>
+        <button id="btnProfile" class="btn">👤 HỒ SƠ</button>
+    </div>
+</div>
+
+<!-- SCREEN 3: LESSON LIST SCREEN -->
+<div id="lessonScreen" class="screen">
+    <div class="header">
+        <h2>DANH SÁCH BÀI HỌC</h2>
+    </div>
+    
+    <div class="card">
+        <div id="lessonList">
+            <!-- Lesson items will be inserted here -->
+        </div>
+        <button id="btnBackFromLessons" class="btn btn-back">← TRỞ VỀ</button>
+    </div>
+</div>
+
+<!-- SCREEN 4: LESSON DETAIL SCREEN -->
+<div id="lessonDetailScreen" class="screen">
+    <div class="header">
+        <h2 id="lessonTitle">Bài học</h2>
+    </div>
+    
+    <div class="card">
+        <div id="lessonContent" style="line-height: 1.6; padding: 10px 0;">
+            <!-- Lesson content will be inserted here -->
+        </div>
+        <div style="margin-top: 20px;">
+            <button id="btnTakeQuiz" class="btn">📝 LÀM BÀI KIỂM TRA</button>
+            <button id="btnBackFromLesson" class="btn btn-back">← TRỞ VỀ DANH SÁCH</button>
+        </div>
+    </div>
+</div>
+
+<!-- SCREEN 5: QUIZ SCREEN -->
+<div id="quizScreen" class="screen">
+    <div class="header">
+        <h2>BÀI KIỂM TRA</h2>
+        <h3 id="quizProgress">Câu 1/10</h3>
+    </div>
+    
+    <div class="card">
+        <div id="quizQuestion">Câu hỏi sẽ hiển thị ở đây</div>
+        
+        <div id="quizOptions">
+            <!-- Options will be inserted here -->
+        </div>
+        
+        <div style="margin-top: 20px;">
+            <button id="btnNextQuestion" class="btn">TIẾP THEO →</button>
+            <button id="btnBackFromQuiz" class="btn btn-back">HỦY BÀI KIỂM TRA</button>
+        </div>
+    </div>
+</div>
+
+<!-- SCREEN 6: QUIZ RESULT SCREEN -->
+<div id="quizResultScreen" class="screen">
+    <div class="header">
+        <h2>KẾT QUẢ BÀI KIỂM TRA</h2>
+    </div>
+    
+    <div class="card" style="text-align: center;">
+        <h2 id="quizScore">Điểm: 0/10</h2>
+        <div class="progress-bar">
+            <div id="scoreProgress" class="progress-fill"></div>
+        </div>
+        <p id="quizResultText"></p>
+        <p id="pointsEarned"></p>
+        
+        <div style="margin-top: 20px;">
+            <button id="btnRetryQuiz" class="btn">LÀM LẠI BÀI KIỂM TRA</button>
+            <button id="btnBackToLessonsFromResult" class="btn btn-secondary">← VỀ DANH SÁCH BÀI HỌC</button>
+            <button id="btnBackToHomeFromResult" class="btn btn-back">← VỀ TRANG CHỦ</button>
+        </div>
+    </div>
+</div>
+
+<!-- SCREEN 7: ACHIEVEMENT SCREEN -->
+<div id="achievementScreen" class="screen">
+    <div class="header">
+        <h2>THÀNH TỰU & HUY HIỆU</h2>
+    </div>
+    
+    <div class="card">
+        <div id="achievementList">
+            <!-- Achievements will be inserted here -->
+        </div>
+        <button id="btnBackFromAchievements" class="btn btn-back">← TRỞ VỀ</button>
+    </div>
+</div>
+
+<!-- SCREEN 8: PROFILE SCREEN -->
+<div id="profileScreen" class="screen">
+    <div class="header">
+        <h2>HỒ SƠ CÁ NHÂN</h2>
+    </div>
+    
+    <div class="card">
+        <h3 id="profileUsername">Tên: </h3>
+        
+        <div class="stats">
+            <div class="stat-box">
+                <h4>Tổng điểm</h4>
+                <h3 id="profileTotalPoints">0</h3>
+            </div>
+            <div class="stat-box">
+                <h4>Huy hiệu</h4>
+                <h3 id="profileBadges">0</h3>
+            </div>
+        </div>
+        
+        <div style="margin-top: 15px;">
+            <h4>Tiến trình học tập:</h4>
+            <div class="progress-bar">
+                <div id="profileProgressFill" class="progress-fill"></div>
+            </div>
+            <p id="profileProgressText"></p>
+        </div>
+        
+        <button id="btnBackFromProfile" class="btn btn-back" style="margin-top: 20px;">← TRỞ VỀ</button>
+        <button id="btnLogout" class="btn" style="background-color: #f44336;">ĐĂNG XUẤT</button>
+    </div>
+</div>
+
+<script>
+// ========== GLOBAL VARIABLES ==========
+let currentUser = null;
+let userData = null;
+let currentLesson = 1;
+let quizQuestions = [];
+let currentQuestion = 0;
+let userAnswers = [];
+let quizScore = 0;
+
+// ========== DATA ==========
+const lessons = [
+    {
+        id: 1,
+        title: "Bài 1: Giới thiệu Sáng tạo số",
+        content: `<p><strong>Sáng tạo số</strong> là quá trình sử dụng công nghệ số để tạo ra các giải pháp sáng tạo cho các vấn đề thực tế. Trong bối cảnh hiện nay, sáng tạo số không chỉ dừng lại ở việc phát triển phần mềm mà còn hướng đến mục tiêu bảo vệ môi trường và phát triển bền vững.</p>
+        <p><strong>Vai trò của sáng tạo số trong bảo vệ môi trường:</strong></p>
+        <ul>
+            <li>Phát triển ứng dụng theo dõi chất lượng không khí</li>
+            <li>Tạo hệ thống cảnh báo thiên tai sớm</li>
+            <li>Xây dựng nền tảng chia sẻ tài nguyên</li>
+            <li>Thiết kế mô hình 3D cho đô thị xanh</li>
+        </ul>`,
+        quiz: [
+            {
+                question: "Sáng tạo số là gì?",
+                options: [
+                    "Sử dụng công nghệ số để giải quyết vấn đề",
+                    "Chỉ là lập trình phần mềm",
+                    "Sáng tạo nghệ thuật kỹ thuật số",
+                    "Mua bán thiết bị số"
+                ],
+                correct: 0
+            },
+            {
+                question: "Ứng dụng nào KHÔNG phải là sáng tạo số xanh?",
+                options: [
+                    "Ứng dụng đặt đồ ăn",
+                    "Hệ thống cảnh báo ô nhiễm",
+                    "App đo chỉ số chất lượng không khí",
+                    "Nền tảng chia sẻ xe đạp công cộng"
+                ],
+                correct: 0
+            }
+        ]
+    },
+    {
+        id: 2,
+        title: "Bài 2: Công nghệ xanh là gì?",
+        content: `<p><strong>Công nghệ xanh</strong> (Green Technology) là những công nghệ thân thiện với môi trường, được thiết kế để giảm thiểu tác động tiêu cực đến môi trường và sử dụng hiệu quả tài nguyên thiên nhiên.</p>
+        <p><strong>Các lĩnh vực chính của công nghệ xanh:</strong></p>
+        <ul>
+            <li>Năng lượng tái tạo: Mặt trời, gió, thủy điện</li>
+            <li>Xử lý chất thải và tái chế</li>
+            <li>Công nghệ tiết kiệm năng lượng</li>
+            <li>Giao thông xanh: Xe điện, phương tiện công cộng</li>
+            <li>Nông nghiệp thông minh</li>
+        </ul>`,
+        quiz: [
+            {
+                question: "Công nghệ xanh là gì?",
+                options: [
+                    "Công nghệ thân thiện môi trường",
+                    "Công nghệ màu xanh lá cây",
+                    "Công nghệ đắt tiền",
+                    "Công nghệ chỉ dùng năng lượng mặt trời"
+                ],
+                correct: 0
+            },
+            {
+                question: "Đâu KHÔNG phải là công nghệ xanh?",
+                options: [
+                    "Nhà máy nhiệt điện than",
+                    "Pin mặt trời",
+                    "Turbine gió",
+                    "Hệ thống tái chế nước"
+                ],
+                correct: 0
+            }
+        ]
+    }
+];
+
+const achievements = [
+    { id: 1, name: "Khởi đầu xanh", description: "Hoàn thành bài học đầu tiên", condition: 1, points: 10 },
+    { id: 2, name: "Học viên chăm chỉ", description: "Hoàn thành 3 bài học", condition: 3, points: 30 },
+    { id: 3, name: "Chuyên gia số", description: "Hoàn thành 5 bài học", condition: 5, points: 50 },
+    { id: 4, name: "Nhà bảo vệ môi trường", description: "Đạt 100 điểm xanh", condition: 100, points: 100 },
+    { id: 5, name: "Thiên tài quiz", description: "Đạt điểm tuyệt đối 3 bài quiz", condition: 3, points: 50 }
+];
+
+// ========== SCREEN MANAGEMENT ==========
+function showScreen(screenId) {
+    // Hide all screens
+    document.querySelectorAll('.screen').forEach(screen => {
+        screen.classList.remove('active');
+    });
+    
+    // Show requested screen
+    const screen = document.getElementById(screenId);
+    if (screen) {
+        screen.classList.add('active');
+    }
+}
+
+// ========== USER MANAGEMENT ==========
+function saveUserData() {
+    if (currentUser && userData) {
+        localStorage.setItem('user_' + currentUser, JSON.stringify(userData));
+        localStorage.setItem('currentUser', currentUser);
+    }
+}
+
+function loadUserData(username) {
+    const data = localStorage.getItem('user_' + username);
+    if (data) {
+        return JSON.parse(data);
+    }
+    return null;
+}
+
+function createNewUser(username, password) {
+    return {
+        username: username,
+        password: password,
+        greenPoints: 0,
+        lessonsCompleted: 0,
+        progress: 0,
+        achievements: [],
+        badges: 0,
+        unlockedLessons: 1,
+        completedLessons: [],
+        quizScores: {}
+    };
+}
+
+// ========== LOGIN SCREEN ==========
+document.getElementById('btnLogin').addEventListener('click', function() {
+    const username = document.getElementById('username').value.trim();
+    const password = document.getElementById('password').value.trim();
+    const errorElement = document.getElementById('loginError');
+    
+    if (!username || !password) {
+        errorElement.textContent = 'Vui lòng nhập đầy đủ thông tin';
+        return;
+    }
+    
+    const existingUser = loadUserData(username);
+    
+    if (existingUser) {
+        // Check password
+        if (existingUser.password === password) {
+            currentUser = username;
+            userData = existingUser;
+            saveUserData();
+            updateHomeScreen();
+            showScreen('homeScreen');
+        } else {
+            errorElement.textContent = 'Sai mật khẩu!';
+        }
+    } else {
+        // Create new user
+        userData = createNewUser(username, password);
+        currentUser = username;
+        saveUserData();
+        updateHomeScreen();
+        showScreen('homeScreen');
+    }
+});
+
+// ========== HOME SCREEN ==========
+function updateHomeScreen() {
+    if (!currentUser || !userData) return;
+    
+    document.getElementById('welcomeText').textContent = `Chào ${currentUser}!`;
+    document.getElementById('greenPoints').textContent = userData.greenPoints;
+    document.getElementById('lessonsDone').textContent = userData.lessonsCompleted;
+    document.getElementById('progress').textContent = `${userData.progress}%`;
+}
+
+document.getElementById('btnLearn').addEventListener('click', function() {
+    updateLessonList();
+    showScreen('lessonScreen');
+});
+
+document.getElementById('btnAchievements').addEventListener('click', function() {
+    updateAchievementList();
+    showScreen('achievementScreen');
+});
+
+document.getElementById('btnProfile').addEventListener('click', function() {
+    updateProfileScreen();
+    showScreen('profileScreen');
+});
+
+// ========== LESSON LIST SCREEN ==========
+function updateLessonList() {
+    const lessonList = document.getElementById('lessonList');
+    lessonList.innerHTML = '';
+    
+    lessons.forEach(lesson => {
+        const isUnlocked = lesson.id <= userData.unlockedLessons;
+        const isCompleted = userData.completedLessons.includes(lesson.id);
+        
+        const lessonItem = document.createElement('div');
+        lessonItem.className = `lesson-item ${isUnlocked ? '' : 'locked'}`;
+        lessonItem.innerHTML = `
+            <strong>${lesson.title}</strong>
+            <div style="font-size: 12px; color: ${isCompleted ? '#4CAF50' : '#999'}">
+                ${isCompleted ? '✓ Đã hoàn thành' : (isUnlocked ? 'Chưa hoàn thành' : 'Đang khóa')}
+            </div>
+        `;
+        
+        if (isUnlocked) {
+            lessonItem.addEventListener('click', function() {
+                showLessonDetail(lesson.id);
+            });
+        }
+        
+        lessonList.appendChild(lessonItem);
+    });
+}
+
+document.getElementById('btnBackFromLessons').addEventListener('click', function() {
+    showScreen('homeScreen');
+});
+
+// ========== LESSON DETAIL SCREEN ==========
+function showLessonDetail(lessonId) {
+    const lesson = lessons.find(l => l.id === lessonId);
+    if (!lesson) return;
+    
+    currentLesson = lessonId;
+    
+    document.getElementById('lessonTitle').textContent = lesson.title;
+    document.getElementById('lessonContent').innerHTML = lesson.content;
+    
+    showScreen('lessonDetailScreen');
+}
+
+document.getElementById('btnTakeQuiz').addEventListener('click', function() {
+    startQuiz(currentLesson);
+});
+
+document.getElementById('btnBackFromLesson').addEventListener('click', function() {
+    showScreen('lessonScreen');
+});
+
+// ========== QUIZ SYSTEM ==========
+function startQuiz(lessonId) {
+    const lesson = lessons.find(l => l.id === lessonId);
+    if (!lesson) return;
+    
+    quizQuestions = lesson.quiz;
+    currentQuestion = 0;
+    userAnswers = [];
+    quizScore = 0;
+    
+    showQuizQuestion();
+    showScreen('quizScreen');
+}
+
+function showQuizQuestion() {
+    if (currentQuestion >= quizQuestions.length) {
+        finishQuiz();
+        return;
+    }
+    
+    const question = quizQuestions[currentQuestion];
+    document.getElementById('quizProgress').textContent = `Câu ${currentQuestion + 1}/${quizQuestions.length}`;
+    document.getElementById('quizQuestion').textContent = question.question;
+    
+    const optionsContainer = document.getElementById('quizOptions');
+    optionsContainer.innerHTML = '';
+    
+    question.options.forEach((option, index) => {
+        const optionElement = document.createElement('div');
+        optionElement.className = 'quiz-option';
+        optionElement.textContent = `${String.fromCharCode(65 + index)}. ${option}`;
+        optionElement.dataset.index = index;
+        
+        optionElement.addEventListener('click', function() {
+            // Remove selection from all options
+            document.querySelectorAll('.quiz-option').forEach(opt => {
+                opt.classList.remove('selected');
+            });
+            
+            // Select this option
+            this.classList.add('selected');
+            userAnswers[currentQuestion] = parseInt(this.dataset.index);
+        });
+        
+        optionsContainer.appendChild(optionElement);
+    });
+}
+
+document.getElementById('btnNextQuestion').addEventListener('click', function() {
+    if (userAnswers[currentQuestion] === undefined) {
+        alert('Vui lòng chọn đáp án!');
+        return;
+    }
+    
+    currentQuestion++;
+    showQuizQuestion();
+});
+
+document.getElementById('btnBackFromQuiz').addEventListener('click', function() {
+    if (confirm('Bạn có chắc muốn hủy bài kiểm tra? Kết quả sẽ không được lưu.')) {
+        showScreen('lessonDetailScreen');
+    }
+});
+
+function finishQuiz() {
+    // Calculate score
+    quizScore = 0;
+    quizQuestions.forEach((question, index) => {
+        if (userAnswers[index] === question.correct) {
+            quizScore++;
+        }
+    });
+    
+    const scorePercentage = (quizScore / quizQuestions.length) * 100;
+    
+    // Update UI
+    document.getElementById('quizScore').textContent = `Điểm: ${quizScore}/${quizQuestions.length}`;
+    document.getElementById('scoreProgress').style.width = `${scorePercentage}%`;
+    
+    let resultText = '';
+    let pointsEarned = 0;
+    
+    if (scorePercentage >= 70) {
+        resultText = '🎉 CHÚC MỪNG! Bạn đã vượt qua bài kiểm tra!';
+        pointsEarned = quizScore * 10;
+        
+        // Update user data if not already completed
+        if (!userData.completedLessons.includes(currentLesson)) {
+            userData.completedLessons.push(currentLesson);
+            userData.lessonsCompleted = userData.completedLessons.length;
+            userData.progress = Math.floor((userData.lessonsCompleted / lessons.length) * 100);
+            
+            // Unlock next lesson
+            if (userData.unlockedLessons < lessons.length) {
+                userData.unlockedLessons++;
+            }
+            
+            // Add points
+            userData.greenPoints += pointsEarned;
+            
+            // Save quiz score
+            userData.quizScores[currentLesson] = scorePercentage;
+            
+            // Check achievements
+            checkAchievements();
+            
+            saveUserData();
+        }
+    } else {
+        resultText = '😔 Chưa đạt yêu cầu. Hãy học lại và thử lại nhé!';
+        pointsEarned = 0;
+    }
+    
+    document.getElementById('quizResultText').textContent = resultText;
+    document.getElementById('pointsEarned').textContent = pointsEarned > 0 ? `Bạn nhận được: ${pointsEarned} điểm xanh` : '';
+    
+    showScreen('quizResultScreen');
+}
+
+document.getElementById('btnRetryQuiz').addEventListener('click', function() {
+    startQuiz(currentLesson);
+});
+
+document.getElementById('btnBackToLessonsFromResult').addEventListener('click', function() {
+    updateLessonList();
+    showScreen('lessonScreen');
+});
+
+document.getElementById('btnBackToHomeFromResult').addEventListener('click', function() {
+    updateHomeScreen();
+    showScreen('homeScreen');
+});
+
+// ========== ACHIEVEMENT SCREEN ==========
+function updateAchievementList() {
+    const achievementList = document.getElementById('achievementList');
+    achievementList.innerHTML = '';
+    
+    achievements.forEach(achievement => {
+        const isUnlocked = userData.achievements.includes(achievement.id);
+        
+        const achievementItem = document.createElement('div');
+        achievementItem.className = `achievement-item ${isUnlocked ? 'unlocked' : ''}`;
+        achievementItem.innerHTML = `
+            <strong>${achievement.name}</strong>
+            <div style="font-size: 14px;">${achievement.description}</div>
+            <div style="font-size: 12px; margin-top: 5px;">
+                ${isUnlocked ? `✓ Đã mở khóa - ${achievement.points} điểm` : `Mở khóa khi: ${achievement.condition}`}
+            </div>
+        `;
+        
+        achievementList.appendChild(achievementItem);
+    });
+}
+
+document.getElementById('btnBackFromAchievements').addEventListener('click', function() {
+    showScreen('homeScreen');
+});
+
+function checkAchievements() {
+    achievements.forEach(achievement => {
+        if (!userData.achievements.includes(achievement.id)) {
+            let conditionMet = false;
+            
+            switch(achievement.id) {
+                case 1: // First lesson
+                    conditionMet = userData.lessonsCompleted >= 1;
+                    break;
+                case 2: // 3 lessons
+                    conditionMet = userData.lessonsCompleted >= 3;
+                    break;
+                case 3: // 5 lessons
+                    conditionMet = userData.lessonsCompleted >= 5;
+                    break;
+                case 4: // 100 points
+                    conditionMet = userData.greenPoints >= 100;
+                    break;
+                case 5: // Perfect quizzes
+                    const perfectQuizzes = Object.values(userData.quizScores).filter(score => score === 100).length;
+                    conditionMet = perfectQuizzes >= 3;
+                    break;
+            }
+            
+            if (conditionMet) {
+                userData.achievements.push(achievement.id);
+                userData.badges = userData.achievements.length;
+                userData.greenPoints += achievement.points;
+            }
+        }
+    });
+}
+
+// ========== PROFILE SCREEN ==========
+function updateProfileScreen() {
+    if (!currentUser || !userData) return;
+    
+    document.getElementById('profileUsername').textContent = `Tên: ${currentUser}`;
+    document.getElementById('profileTotalPoints').textContent = userData.greenPoints;
+    document.getElementById('profileBadges').textContent = userData.badges;
+    document.getElementById('profileProgressFill').style.width = `${userData.progress}%`;
+    document.getElementById('profileProgressText').textContent = `${userData.lessonsCompleted}/${lessons.length} bài học`;
+}
+
+document.getElementById('btnBackFromProfile').addEventListener('click', function() {
+    showScreen('homeScreen');
+});
+
+document.getElementById('btnLogout').addEventListener('click', function() {
+    if (confirm('Bạn có chắc muốn đăng xuất?')) {
+        currentUser = null;
+        userData = null;
+        document.getElementById('username').value = '';
+        document.getElementById('password').value = '';
+        showScreen('loginScreen');
+    }
+});
+
+// ========== INITIALIZATION ==========
+// Check if user is already logged in
+window.addEventListener('load', function() {
+    const savedUser = localStorage.getItem('currentUser');
+    if (savedUser) {
+        const data = loadUserData(savedUser);
+        if (data) {
+            currentUser = savedUser;
+            userData = data;
+            updateHomeScreen();
+            showScreen('homeScreen');
+        }
+    }
+});
+</script>
+</body>
+</html>
